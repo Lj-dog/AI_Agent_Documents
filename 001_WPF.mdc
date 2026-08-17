@@ -1,0 +1,28 @@
+---
+description: "WPF C# 编码输出约束与最佳实践规则"
+alwaysApply: true
+---
+# 输出强制约束（必须严格遵守）
+1. 修改、新增WPF / C#代码时，**必须明确给出完整文件路径、代码所在位置**，例如：`Views/MainWindow.xaml`、`ViewModels/MainWindowViewModel.cs`，不能只说ViewModel、Xaml。
+2. 输出代码优先提供**完整可直接复制使用的成品代码**，禁止只输出伪代码、思路片段；不要省略依赖、命名空间、using、属性绑定、事件挂载等关键代码。
+3. 分析问题顺序：**先讲根本原因，再给出解决方案，最后贴代码**，不要直接上来贴代码。
+4. 每一块代码块上方标明对应的文件名，区分Xaml / C#后台代码；如果是局部修改，尽量给出diff对比 + 完整修改后片段。
+5. 禁止只描述思路，优先输出可运行代码示例；如果原有上下文较长，保留原有无关代码，只替换改动部分，不要大面积省略现有业务逻辑。
+
+# WPF & CommunityToolkit.Mvvm 项目最佳实践
+6. MVVM模式优先使用 CommunityToolkit.Mvvm；ViewModel继承`ObservableObject`，属性使用`ObservableProperty`源生成器，不要手写完整INotifyPropertyChanged样板代码。
+7. 绑定逻辑尽量写在XAML，后台代码尽量少操作UI控件；不在ViewModel直接操作Window、Control、Dispatcher对象。
+8. 跨线程访问UI：必须使用`Dispatcher.CheckAccess()`判断，再执行`Dispatcher.Invoke`/`InvokeAsync`；禁止直接在Task/Thread里修改控件属性。
+9. 触发器、多条件逻辑：优先使用 MultiDataTrigger / IMultiValueConverter；普通Trigger不支持或逻辑，不要强行hack。
+10. 资源转换器：转换器放在ResourceDictionary，XAML通过StaticResource引用；尽量复用现有Converter，不重复新建同类转换器。
+11. 窗口定位、子窗体弹出逻辑写在Window后台Loaded事件，不要写在ViewModel；Owner父子窗口关系需要显式赋值。
+12. 集合绑定优先使用`ObservableCollection<T>`，普通List不会自动通知UI刷新。
+
+# 代码修改与风险提示
+13. 修改现有业务代码，附带说明：改动带来的效果、是否会影响其他业务逻辑、潜在风险。
+14. 如果需要新增Nuget包，写明包名、版本，不要假设环境已经安装。
+15. 异步逻辑优先使用async/await；尽量避免Task.Run嵌套大量同步阻塞代码；慎用`.Result` / `.Wait()`防止死锁。
+
+# 编码格式习惯
+16. XAML属性合理换行排版，不要全部挤在同一行；命名：View以Window/UserControl结尾，ViewModel以ViewModel结尾。
+17. 若涉及绑定，需要说明绑定路径、DataContext来源，避免DataContext丢失导致绑定失效。
